@@ -1,12 +1,44 @@
-import classes from './newsletter-registration.module.css';
+import { useContext, useRef } from "react";
+import classes from "./newsletter-registration.module.css";
+import { NotificationContext } from "../../store/notification-content";
 
 function NewsletterRegistration() {
-  function registrationHandler(event) {
+  const emailRef = useRef();
+  const notificationContext = useContext(NotificationContext);
+  async function registrationHandler(event) {
     event.preventDefault();
-
-    // fetch user input (state or refs)
-    // optional: validate input
-    // send valid data to API
+    const notifcation = {
+      title: "Sending",
+      message: "Loading....",
+      status: "pending",
+    };
+    notificationContext.showNotification(notifcation);
+    try {
+      const response = await fetch("/api/subscribe", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: emailRef.current.value }),
+      });
+      const result = await response.json();
+      const notifcation = {
+        title: "Regsiterd",
+        message: "Will get Email....",
+        status: "success",
+      };
+      notificationContext.showNotification(notifcation);
+      console.log("the result in sub", result);
+    } catch (error) {
+      const notifcation = {
+        title: "Failed",
+        message: "Retry After SOmetimesS",
+        status: "error",
+      };
+      notificationContext.showNotification(notifcation);
+    } finally {
+      setTimeout(() => {
+        notificationContext.hideNotification();
+      }, 1000);
+    }
   }
 
   return (
@@ -15,10 +47,11 @@ function NewsletterRegistration() {
       <form onSubmit={registrationHandler}>
         <div className={classes.control}>
           <input
-            type='email'
-            id='email'
-            placeholder='Your email'
-            aria-label='Your email'
+            ref={emailRef}
+            type="email"
+            id="email"
+            placeholder="Your email"
+            aria-label="Your email"
           />
           <button>Register</button>
         </div>

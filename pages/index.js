@@ -22,7 +22,8 @@ function HomePage(props) {
 
 export async function getStaticProps() {
   const featuredEvents = await getFeaturedEvents();
-
+     console.log("featuredEvents",featuredEvents);
+     
   return {
     props: {
       events: featuredEvents,
